@@ -1,0 +1,27 @@
+% 请用 latexmk -xelatex main.tex 编译。参考文献为虚构示例。
+\documentclass[UTF8,fontset=fandol,zihao=false,10pt,a4paper]{ctexart}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage[backend=biber,style=gb7714-2015]{biblatex}
+\addbibresource{refs.bib}
+\title{两个班的平均分怎么算？}
+\author{中文排版与文献引用示例}
+\date{}
+\begin{document}
+\maketitle
+\section{为什么不能直接平均}
+甲班有 20 人，平均分为 90 分。乙班有 40 人，平均分为 75 分。
+直接取两个平均分的均值会得到 82.5 分，这样甲班每名学生的权重是乙班的两倍。
+\section{按人数加权}
+设第 \(i\) 个班有 \(n_i\) 名学生，平均分为 \(\bar{x}_i\)。
+全体学生的平均分为
+\begin{equation}
+  \bar{x}=\frac{\sum_{i=1}^{k}n_i\bar{x}_i}{\sum_{i=1}^{k} n_i}.
+  \label{eq:average}
+\end{equation}
+将两班数据代入式~\eqref{eq:average}，得到
+\((20 \times 90 + 40 \times 75)/60 = 80\) 分。
+\section{检查文献编号}
+中文条目\cite{cn}和英文条目\cite{en}均为排版测试虚构的书目，不能用作真实文献。
+\printbibliography
+\end{document}

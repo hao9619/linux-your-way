@@ -1,0 +1,5 @@
+# Confirm the exact Mic2 source name on the installed system before use.
+# This creates a source only. Select xy-mic once after checking its input.
+pulse.cmd = [
+  { cmd = "load-module" args = "module-remap-source master=alsa_input.pci-0000_c1_00.6.HiFi__Mic2__source source_name=xy-mic" flags = [ "nofail" ] }
+]

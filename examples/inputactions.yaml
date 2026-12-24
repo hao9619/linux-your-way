@@ -1,0 +1,82 @@
+# InputActions 0.9.x · KWin 6.6.7
+# 三指轻点中键由 KDE 负责。先在 KWin 脚本里打开“最小化全部”。
+# 规则匹配触控板，阈值也会影响三指滑动。
+device_rules:
+  - conditions: $touchpad
+    motion_threshold_3: 6
+
+touchpad:
+  gestures:
+    - type: swipe
+      fingers: 3
+      direction: up
+      actions:
+        - "on": end
+          plasma_shortcut: "kwin,Window Maximize"
+          conditions:
+            - "$window_maximized == false"
+
+    - type: swipe
+      fingers: 3
+      direction: down
+      actions:
+        - "on": end
+          plasma_shortcut: "kwin,Window Minimize"
+
+    - type: swipe
+      fingers: 3
+      direction: left
+      actions:
+        - "on": end
+          input:
+            - mouse: [back]
+
+    - type: swipe
+      fingers: 3
+      direction: right
+      actions:
+        - "on": end
+          input:
+            - mouse: [forward]
+
+    - type: tap
+      fingers: 4
+      actions:
+        - "on": end
+          input:
+            - keyboard: [playpause]
+
+    - type: swipe
+      fingers: 4
+      direction: up
+      actions:
+        - "on": end
+          plasma_shortcut: "kwin,Overview"
+
+    - type: swipe
+      fingers: 4
+      direction: down
+      actions:
+        - "on": end
+          plasma_shortcut: "kwin,MinimizeAll"
+
+    - type: swipe
+      fingers: 4
+      angle: "325-35"
+      bidirectional: true
+      accelerated: false
+      actions:
+        - "on": begin
+          input:
+            - keyboard: ["+leftalt"]
+        - "on": update
+          interval: -40
+          input:
+            - keyboard: [leftshift+tab]
+        - "on": update
+          interval: 40
+          input:
+            - keyboard: [tab]
+        - "on": end_cancel
+          input:
+            - keyboard: ["-leftalt"]

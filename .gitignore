@@ -1,0 +1,27 @@
+# Private machine reports and local captures
+Windows-Preflight-*.txt
+*.log
+*.wav
+*.bak
+*.deb
+*.zip
+*.plasmoid
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+# Paper builds
+examples/paper/*.aux
+examples/paper/*.bcf
+examples/paper/*.bbl
+examples/paper/*.blg
+examples/paper/*.fls
+examples/paper/*.fdb_latexmk
+examples/paper/*.out
+examples/paper/*.pdf
+examples/paper/*.run.xml
+examples/paper/*.synctex*
+examples/paper/*.xdv
+examples/paper/*.toc

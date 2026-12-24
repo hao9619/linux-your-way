@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Your Way · 分区与续航计算</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f6;color:#193544;margin:0;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:920px;margin:auto;padding:36px 18px}header{padding:0 6px 12px}small{color:#156961;font-weight:650;letter-spacing:.08em}h1,h2{line-height:1.35;margin:10px 0}h1{font-size:clamp(1.65rem,5vw,2.2rem)}h2{font-size:1.25rem}p{margin:.6em 0;color:#46606c}section{padding:20px 24px;margin:16px 0;border:1px solid #dce6e9;border-radius:18px;background:white}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));margin:18px 0}input,select{width:100%;display:block;font:inherit;padding:8px;border:1px solid #94abb4;border-radius:7px;margin-top:4px}output{display:block;background:#e7f6f2;color:#06564f;border-radius:8px;padding:12px 15px;font-weight:600;white-space:pre-line}output.warn{color:#853a0c;background:#fff1df}label{font-size:.94rem}button{border-radius:8px;border:none;background:#193544;color:white;padding:9px 15px;font:inherit;cursor:pointer}button+button{margin-left:8px}footer{margin:20px 4px;font-size:.9rem;color:#46606c}@media print{body{background:white}button{display:none}section{break-inside:avoid}}
+</style>
+<main>
+<header><small>Linux Your Way　/　Windows 11 + Kubuntu</small>
+<h1>给 Linux 留多少空间？合盖耗多少电？</h1>
+<p>只在当前页面计算，不读取磁盘、不联网、不保存输入。灰色示例值仅供参考。需要留档时，填写后打印为 PDF。</p></header>
+<form id="calc" autocomplete="off">
+<section>
+<h2>01　从 D 盘压缩空间</h2>
+<p>在 Windows「磁盘管理 → D 盘 → 压缩卷」读取上限，先取消对话框。总量和空闲量用 D 盘属性中的字节数除以 1,073,741,824。仅适用于状态正常的基本 NTFS 卷。</p>
+<div class="grid">
+<label>总容量（GiB）<input id="size" type="number" min="0" step="any" placeholder="600"></label>
+<label>空闲（GiB）<input id="free" type="number" min="0" step="any" placeholder="400"></label>
+<label>可压缩上限（MB）<input id="cap" type="number" min="0" step="1" placeholder="315000"></label>
+<label>D 盘预留空闲（GiB）<input id="keep" type="number" min="0" step="any" value="80"></label>
+</div>
+<output id="disk" aria-live="polite"></output>
+<p>本例按最多一半、最多 300 GiB、保留指定余量三项和系统上限取最小值，向下取整。160 GiB 是本例的个人预算，可自行调整。仅给出估算，仍需检查备份、加密和 EFI 分区。</p>
+</section>
+<section>
+<h2>02　核对合盖耗电与真实睡眠</h2>
+<p>拔电后记录一次连续合盖的起止电量。优先用电池剩余能量（Wh），也可用百分数。全程使用同一单位，百分数模式下满电填 100。</p>
+<div class="grid">
+<label>电量单位<select id="unit"><option value="wh">Wh</option><option value="pct">%</option></select></label>
+<label>满电容量（Wh 或 %）<input id="full" type="number" min="0" step="any" placeholder="80"></label>
+<label>开始剩余<input id="start" type="number" min="0" step="any" placeholder="64"></label>
+<label>结束剩余<input id="end" type="number" min="0" step="any" placeholder="60.8"></label>
+<label>持续分钟<input id="minutes" type="number" min="0" step="any" placeholder="480"></label>
+<label>硬件睡眠微秒（选填）<input id="hw" type="number" min="0" step="any" placeholder="27936000000"></label>
+</div>
+<output id="sleep" aria-live="polite"></output>
+<p>短测只说明本次表现。硬件睡眠占比仅适用于一次连续挂起且计数器有效的情况。</p>
+</section>
+<button type="button" onclick="window.print()">打印本次结果</button><button type="reset">重置</button>
+</form>
+<footer>Windows 压缩卷对话框以 MB 标注，按 1 GiB 对应 1024 个显示单位换算。不要在 Windows 把压出的空间建成 E 盘。</footer>
+</main>
+<script>
+function space(s,f,c,k){
+ if(![s,f,c,k].every(Number.isFinite))return ['请填写全部四项。',false];
+ if(s<=0||f<0||f>s||c<0||!Number.isInteger(c)||k<0)return ['请核对容量、空闲量及单位。上限应为非负整数。',true];
+ const g=Math.max(0,Math.floor(Math.min(s/2,300,f-k,c/1024)));
+ if(g<160)return ['按当前条件可分 '+g+' GiB。暂缓压缩，优先核对可移动的个人文件或第二块 SSD。',true];
+ return ['按示例预算可压缩 '+g+' GiB，对应 Windows 的 '+(g*1024)+' MB。\n压缩后 D 盘约 '+(s-g).toFixed(1)+' GiB，仍空闲 '+(f-g).toFixed(1)+' GiB。',k<80];
+}
+function drain(t,a,b,m,h){
+ if(![t,a,b,m].every(Number.isFinite))return ['请填写容量、起止读数和持续分钟。',false];
+ if(t<=0||a>t||b>a||b<0||m<=0)return ['请核对电量顺序、单位和时长。充电过程不适用。',true];
+ const loss=100*(a-b)/t, ratio=h/(m*60000000);
+ let msg='共消耗 '+loss.toFixed(2)+' 个百分点，平均每小时 '+(loss*60/m).toFixed(2)+' 个百分点。';
+ let warn=false;
+ if(by('unit').value==='wh' && a>b)msg+='\n整段平均功耗约 '+((a-b)*60/m).toFixed(3)+' W，包含睡前和唤醒操作。';
+ if(by('unit').value==='pct' && t!==100)return ['百分数模式请将满电容量填为 100。',true];
+ if(b===a)msg+='\n未读出电量变化，注意电池计量精度。';
+ if(!Number.isNaN(h)){
+  if(!Number.isFinite(ratio)||ratio<0||ratio>1){msg+='\n硬件计数与时长不符，请核对微秒单位与挂起次数。';warn=true}
+  else {msg+='\n硬件睡眠占本次记录时长约 '+(ratio*100).toFixed(1)+'%。';if(h===0){warn=true;msg+=' 请核对计数器支持情况和日志。'}}
+ }
+ return [msg,warn];
+}
+const by=id=>document.getElementById(id);
+function display(id,[msg,warn]){by(id).textContent=msg;by(id).className=warn?'warn':''}
+function update(){
+ const n=id=>by(id).valueAsNumber;
+ display('disk',space(...['size','free','cap','keep'].map(n)));
+ display('sleep',drain(...['full','start','end','minutes','hw'].map(n)));
+}
+by('calc').addEventListener('input',update);
+by('calc').addEventListener('reset',()=>setTimeout(update,0));
+update();
+</script>
+</html>
